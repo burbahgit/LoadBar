@@ -23,7 +23,7 @@ namespace LoadBar
         public double[] Value = new double[3];   // percent; negative = not available
         public double Ghz;
         public ulong UsedBytes, TotalBytes;
-        public List<AppUsage> Apps;              // null unless requested
+        public List<AppUsage> Apps;              // null unless requested and measured
     }
 
     /// Collects everything on its own thread. The UI thread shares an input queue with the
@@ -40,7 +40,9 @@ namespace LoadBar
         volatile bool stop;
 
         long lastIdle, lastBusyTotal;
+        const int FirstAppsMs = 400;
         long procBase;
+        bool appsStarted;                        // the last sample was only the starting point for per-app CPU
         Dictionary<int, long> lastProc;
         readonly Identifier identify = new Identifier();
         IntPtr query, gpuCounter, perfCounter, freqCounter;
@@ -66,7 +68,11 @@ namespace LoadBar
                 try { s = Take(); } catch (Exception ex) { Debug.WriteLine(ex); }
                 Action<Snapshot> h = Sampled;
                 if (s != null && h != null && !stop) h(s);
-                wake.WaitOne(IntervalMs);
+                if (!appsStarted) { wake.WaitOne(IntervalMs); continue; }
+                // Always wait the full time here: a shorter span would give useless CPU numbers.
+                // The next sample follows at once, so a wake-up during the wait is not lost.
+                Thread.Sleep(FirstAppsMs);
+                wake.Reset();
             }
             if (query != IntPtr.Zero) Native.PdhCloseQuery(query);
             if (gpuQuery != IntPtr.Zero) Native.PdhCloseQuery(gpuQuery);
@@ -93,7 +99,14 @@ namespace LoadBar
             s.Value[2] = -1;
             if (WantGpu && gpuCounter != IntPtr.Zero) s.Value[2] = ReadGpu(out gpuByPid);
 
-            if (WantApps) s.Apps = ReadApps(gpuByPid, m.TotalPhys);
+            appsStarted = false;
+            if (WantApps)
+            {
+                // CPU use is the difference between two readings, so the first one has nothing to show yet.
+                bool first = lastProc == null;
+                List<AppUsage> apps = ReadApps(gpuByPid, m.TotalPhys);
+                if (first) appsStarted = lastProc != null; else s.Apps = apps;
+            }
             else lastProc = null;
             return s;
         }
