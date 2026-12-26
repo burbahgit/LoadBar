@@ -16,6 +16,7 @@ CPU, RAM and GPU load in the Windows 11 taskbar, with a panel that explains what
 - Turns orange at 80%. If CPU or RAM stays at 92% or more for 30 seconds, the background fills and you get one notification.
 - Click the strip to see the heaviest apps, sorted by the value you clicked.
 - Names things clearly: `svchost.exe` appears as the service running inside it, common Windows processes get a short explanation, and embedded web views count towards the app that opened them.
+- Shows which installed app a helper belongs to, such as `Adobe Creative Cloud: Helper`, and which file Python, Node.js or Java is running, such as `Python: backup.py`.
 - Follows the Windows light or dark theme.
 
 ## Install
@@ -56,12 +57,13 @@ To remove it, turn off **Start with Windows**, choose **Exit LoadBar**, then del
 - Main display's taskbar only.
 - No temperatures, disk or network.
 - Percentages are based on busy time and can differ from Task Manager by a few points.
+- Some names stay unclear: portable programs and some installers leave no folder in the Windows list of installed apps, and the file run by an elevated Python, Node.js or Java cannot be read.
 - Service names appear in your Windows display language.
 - The publisher is what the file says about itself. LoadBar does not check signatures and is not a security tool.
 
 ## Privacy
 
-LoadBar sends nothing by itself. **Search the web** opens your browser with a Google search for the file or service name.
+LoadBar sends nothing by itself. For Python, Node.js and Java it reads the command line to find the running file or module, and keeps only that name, because the rest can contain passwords. **Search the web** opens your browser with a Google search for the file or service name.
 
 ## License
 

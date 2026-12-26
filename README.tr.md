@@ -35,6 +35,9 @@ Kaldırmak için önce **Start with Windows** seçeneğini kapatın, **Exit Load
 - `svchost.exe`, içinde çalışan Windows servisinin adıyla görünür. Servis adları Windows'un dilindedir.
 - Bilinen Windows işlemlerinin altında kısa bir açıklama yazar. Yeni açıklama eklemek için `src\Identify.cs` içindeki `Known` listesine satır ekleyin.
 - Uygulamaların içindeki web görünümleri (`msedgewebview2.exe`) o uygulamaya eklenir.
+- Yardımcı programların başında ait oldukları yüklü uygulama yazar: `Adobe Creative Cloud: Helper`. Taşınabilir programlarda ve Windows'un yüklü uygulamalar listesine klasörünü yazmayan kurulumlarda bu bilgi çıkmaz.
+- Python, Node.js ve Java'da çalışan dosya veya modül görünür: `Python: backup.py`. Komut satırında şifre bulunabileceği için yalnızca bu ad tutulur. Yönetici yetkisiyle çalışanlarda okunamaz.
+- Aynı adlı ama farklı klasörlerdeki programlar ayrı satırlarda durur.
 - "No publisher listed" tek başına virüs demek değildir; dosyanın yayıncı bilgisi taşımadığını gösterir. Yayıncı adı dosyanın kendi beyanıdır, imza denetimi yapılmaz.
 
 ## Sorun olursa
