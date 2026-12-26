@@ -37,6 +37,7 @@ To remove it, turn off **Start with Windows**, choose **Exit LoadBar**, then del
 | Action | Result |
 |---|---|
 | Click the strip | Open the detail panel |
+| Click a load warning | Open the panel, sorted by CPU or RAM |
 | Drag the strip | Move it; the position is remembered |
 | Right-click the strip | Settings |
 | Hover over an app | Explanation, publisher, location and what started it |

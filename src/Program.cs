@@ -44,6 +44,7 @@ namespace LoadBar
         DetailPanel panel;
         Snapshot last;
         DateTime panelClosed = DateTime.MinValue;
+        int warned;             // metric of the latest notification
 
         public App()
         {
@@ -56,6 +57,8 @@ namespace LoadBar
             {
                 if (e.Button == MouseButtons.Left) TogglePanel(0); else if (e.Button == MouseButtons.Right) ShowMenu();
             };
+
+            icon.BalloonTipClicked += delegate { if (panel != null) panel.Close(); OpenPanel(warned); };
 
             strip = new StripWindow(settings);
             strip.Clicked += TogglePanel;
@@ -93,12 +96,20 @@ namespace LoadBar
                 if (i != (int)Metric.Gpu && tracks[i].HotSeconds > 20) almost = true;
             }
             // Per-app numbers cost more, so they are read only while the panel is open or a warning is near.
-            sampler.WantApps = panel != null || almost;
+            if (panel != null || almost) WantApps(); else sampler.WantApps = false;
 
             strip.Update(Shown, Theme.Current());
             icon.Text = Tip(s);
             if (panel != null) panel.Update(s);
             if (alert >= 0 && settings.Notify) Warn(alert, s);
+        }
+
+        /// Starts reading per-app numbers right away instead of at the next interval.
+        void WantApps()
+        {
+            if (sampler.WantApps) return;
+            sampler.WantApps = true;
+            sampler.Wake();
         }
 
         string Tip(Snapshot s)
@@ -110,13 +121,14 @@ namespace LoadBar
         void Warn(int i, Snapshot s)
         {
             string title = (i == 0 ? "Processor" : "Memory") + " has been above " + Track.CriticalAt + "% for " + Track.SustainSeconds + " seconds";
-            string text = "Click the strip to see which apps are using it.";
+            string text = "Click to see which apps are using it.";
             if (s.Apps != null && s.Apps.Count > 0)
             {
                 AppUsage top = s.Apps[0];
                 foreach (AppUsage a in s.Apps) if (a.Get((Metric)i) > top.Get((Metric)i)) top = a;
                 text = "Heaviest app: " + top.Name + " (" + top.Exe + ")" + (i == 0 ? ", " + Math.Round(top.Cpu) + "% CPU" : ", " + Math.Round(top.Memory / 1048576.0).ToString("0") + " MB");
             }
+            warned = i;
             icon.ShowBalloonTip(5000, title, text, ToolTipIcon.Warning);
         }
 
@@ -124,6 +136,11 @@ namespace LoadBar
         {
             if (panel != null) { panel.Close(); return; }
             if ((DateTime.UtcNow - panelClosed).TotalMilliseconds < 250) return;     // this click just closed it
+            OpenPanel(metric);
+        }
+
+        void OpenPanel(int metric)
+        {
             Rectangle at = strip.ScreenBounds, bar = strip.TaskbarBounds;
             if (at.IsEmpty) { at = new Rectangle(Cursor.Position, new Size(1, 1)); bar = at; }
 
@@ -133,10 +150,9 @@ namespace LoadBar
             p.MenuNeeded += NewMenu;
             p.FormClosed += delegate { panel = null; panelClosed = DateTime.UtcNow; sampler.WantApps = false; p.Dispose(); };
             panel = p;
-            sampler.WantApps = true;
+            WantApps();
             if (last != null) p.Update(last);
             p.ShowNear(at, bar);
-            sampler.Wake();
         }
 
         /// For the strip and the tray icon.

@@ -21,6 +21,7 @@ Kaldırmak için önce **Start with Windows** seçeneğini kapatın, **Exit Load
 | İşlem | Sonuç |
 |---|---|
 | Şeride tıklama | Ayrıntı paneli açılır; liste tıkladığınız değere göre sıralanır |
+| Yük uyarısına tıklama | Panel açılır; liste CPU veya RAM değerine göre sıralanır |
 | Şeridi sürükleme | Yeri değişir ve hatırlanır |
 | Listede bir uygulamanın üstünde bekleme | Ne olduğu, yayıncısı, konumu, onu başlatan program |
 | Listede bir uygulamaya tıklama | Dosya konumunu açma, web'de arama, ayrıntıları kopyalama |
