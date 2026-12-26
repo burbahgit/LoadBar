@@ -1,0 +1,44 @@
+name: Look
+on: pull_request
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - shell: cmd
+        run: call build.bat /ci
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type 'using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;
+          public static class U { public delegate bool P(IntPtr h,IntPtr l);
+          [DllImport("user32.dll")] public static extern bool EnumWindows(P p,IntPtr l);
+          [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr h,P p,IntPtr l);
+          [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h,out int pid);
+          [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+          [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,int m,IntPtr w,IntPtr l);
+          [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+          [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string c,string t);
+          [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h,int f);
+          [StructLayout(LayoutKind.Sequential)] public struct R{public int L,T,Rt,B;}
+          [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out R r);
+          public static List<IntPtr> Of(int pid){var o=new List<IntPtr>();P p=(h,l)=>{int q;GetWindowThreadProcessId(h,out q);var s=new StringBuilder(99);GetWindowText(h,s,99);if(q==pid&&s.ToString()=="LoadBar"&&!o.Contains(h))o.Add(h);return true;};EnumWindows(p,IntPtr.Zero);EnumChildWindows(FindWindow("Shell_TrayWnd",null),p,IntPtr.Zero);return o;}}'
+          function Shot($n){$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;$g=[Drawing.Graphics]::FromImage($i);$g.CopyFromScreen(0,0,0,0,$i.Size);$i.Save("$pwd\shots\$n.png")}
+          function Report($n){ "== $n"; "taskbar: " + [U]::FindWindow("Shell_TrayWnd",$null); foreach($h in [U]::Of($p.Id)){$r=New-Object U+R;[void][U]::GetWindowRect($h,[ref]$r);"hwnd $h parent $([U]::GetAncestor($h,1)) visible $([U]::IsWindowVisible($h)) rect $($r.L),$($r.T),$($r.Rt),$($r.B)"}}
+          mkdir shots | Out-Null
+          [Environment]::OSVersion.Version.ToString()
+          foreach($f in 0,1){
+            mkdir "$env:APPDATA\LoadBar" -Force | Out-Null
+            "floating=$f" | Set-Content "$env:APPDATA\LoadBar\settings.ini"
+            $p=Start-Process .\LoadBar.exe -PassThru
+            Start-Sleep 15; Report "floating=$f"; Shot "strip$f"
+            $s=[U]::Of($p.Id) | select -First 1
+            if($s){ [void][U]::PostMessage($s,0x201,[IntPtr]1,[IntPtr]10); Start-Sleep -m 200; [void][U]::PostMessage($s,0x202,[IntPtr]0,[IntPtr]10); Start-Sleep 5; Report "after click"; Shot "panel$f" }
+            "alive: $(-not $p.HasExited)"; $p.Refresh(); "threads $($p.Threads.Count) mem $($p.WorkingSet64)"
+            Stop-Process $p -ErrorAction SilentlyContinue
+          }
+          Get-WinEvent -FilterHashtable @{LogName='Application';ProviderName='.NET Runtime','Application Error'} -MaxEvents 5 -ErrorAction SilentlyContinue | fl TimeCreated,Message
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: shots, path: shots}
