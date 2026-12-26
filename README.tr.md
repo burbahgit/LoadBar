@@ -4,6 +4,17 @@ LoadBar, Windows 11 için küçük, ücretsiz ve açık kaynaklı bir programdı
 
 Bilgisayarınız yavaşladığında tıklayın, en çok kaynak kullanan uygulamaları yalnızca dosya adıyla değil, anlaşılır adlar ve kısa açıklamalarla görün. Kurulum programı ve yönetici yetkisi gerektirmez, kendiliğinden veri göndermez. Programın arayüzü İngilizcedir.
 
+**[Windows 11 için indir](https://github.com/burbahgit/LoadBar/releases/latest)** · [Kurulum](#kurulum) · [Sürüm geçmişi (İngilizce)](https://github.com/burbahgit/LoadBar/blob/main/CHANGELOG.md) · [English](README.md)
+
+![Şeridin sakin, meşgul ve uzun süreli yük altındaki görünümü, koyu ve açık temada](docs/strip.png)
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/panel-light.png">
+  <img src="docs/panel-dark.png" width="408" alt="60 saniyelik grafikler ve en çok kaynak kullanan uygulamalarla ayrıntı paneli">
+</picture>
+
+*Görseller örnek verilerle hazırlanmıştır.*
+
 ## Kurulum
 
 64 bit Windows 11 gerekir. Başka bir şey kurmanız ve yönetici yetkisi gerekmez.

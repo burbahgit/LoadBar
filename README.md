@@ -4,11 +4,14 @@ LoadBar is a small, free and open-source program for Windows 11. It shows how bu
 
 When your PC slows down, click it to see which apps are using the most, with names and short explanations instead of only file names. It needs no installer and no administrator rights, and it sends no data by itself.
 
-[Türkçe](README.tr.md)
+**[Download for Windows 11](https://github.com/burbahgit/LoadBar/releases/latest)** · [How to install](#install) · [Release history](https://github.com/burbahgit/LoadBar/blob/main/CHANGELOG.md) · [Türkçe](README.tr.md)
 
 ![The strip when calm, busy and under sustained load, in dark and light themes](docs/strip.png)
 
-<img src="docs/panel-dark.png" width="408" alt="Detail panel with 60-second charts and the heaviest apps">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/panel-light.png">
+  <img src="docs/panel-dark.png" width="408" alt="Detail panel with 60-second charts and the heaviest apps">
+</picture>
 
 *Images are rendered from sample data.*
 
@@ -64,10 +67,6 @@ To remove it, turn off **Start with Windows**, choose **Exit LoadBar**, then del
 ## Privacy
 
 LoadBar sends nothing by itself. **Search the web** opens your browser with a Google search for the file or service name.
-
-## Release history
-
-See the [changelog](https://github.com/burbahgit/LoadBar/blob/main/CHANGELOG.md) for what changed in each version.
 
 ## License
 
