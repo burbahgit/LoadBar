@@ -46,7 +46,11 @@ jobs:
 
       - name: Pack
         shell: pwsh
-        run: Compress-Archive LoadBar.exe, LICENSE, README.md, README.tr.md "LoadBar-${{ steps.version.outputs.version }}.zip"
+        run: |
+          $zip = "LoadBar-${{ steps.version.outputs.version }}.zip"
+          Compress-Archive LoadBar.exe, LICENSE, README.md, README.tr.md $zip
+          tar -tvf $zip
+          Get-FileHash $zip | Format-List
 
       - uses: actions/upload-artifact@v7
         with:
