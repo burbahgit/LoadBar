@@ -20,13 +20,15 @@ CPU, RAM and GPU load in the Windows 11 taskbar, with a panel that explains what
 
 ## Install
 
-There is no ready-made download; you build it from source in one step. It needs 64-bit Windows 11 and uses the C# compiler that comes with .NET Framework 4, so there is nothing else to install.
+It needs 64-bit Windows 11. There is nothing else to install, and it does not need administrator rights.
 
-1. Download the code (**Code > Download ZIP**) and extract it to a permanent folder, such as `C:\Tools\LoadBar`.
-2. Double-click `build.bat`. It creates `LoadBar.exe` and starts it.
+1. Download the zip from the [latest release](https://github.com/burbahgit/LoadBar/releases/latest) and extract it to a permanent folder, such as `C:\Tools\LoadBar`.
+2. Double-click `LoadBar.exe`. The program is not signed, so Windows may warn you the first time: choose **More info > Run anyway**.
 3. Right-click the strip and choose **Start with Windows**.
 
-It does not need administrator rights. To update, extract the new files over the old ones and run `build.bat` again.
+To update, choose **Exit LoadBar**, extract the new files over the old ones and start it again. Your settings are kept.
+
+**Build it yourself:** download the code (**Code > Download ZIP**), extract it and double-click `build.bat`. It uses the C# compiler that comes with .NET Framework 4, creates `LoadBar.exe` and starts it.
 
 To remove it, turn off **Start with Windows**, choose **Exit LoadBar**, then delete the folder and `%AppData%\LoadBar`.
 

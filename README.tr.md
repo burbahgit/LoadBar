@@ -4,13 +4,17 @@ Windows 11 görev çubuğunda CPU, RAM ve GPU yükünü gösterir.
 
 ## Kurulum
 
-1. Zip'i kalıcı bir klasöre çıkarın (ör. `C:\Tools\LoadBar`).
-2. `build.bat` dosyasına çift tıklayın. Windows'la gelen .NET Framework derleyicisi `LoadBar.exe` dosyasını üretir ve program açılır.
+64 bit Windows 11 gerekir. Başka bir şey kurmanız ve yönetici yetkisi gerekmez.
+
+1. [Son sürümün](https://github.com/burbahgit/LoadBar/releases/latest) zip dosyasını indirip kalıcı bir klasöre çıkarın (ör. `C:\Tools\LoadBar`).
+2. `LoadBar.exe` dosyasına çift tıklayın. Program imzasız olduğu için Windows ilk açılışta uyarabilir: **Ek bilgi > Yine de çalıştır** seçin.
 3. Şeride sağ tıklayıp **Start with Windows** seçin.
 
-Yönetici yetkisi gerekmez. Kaldırmak için önce **Start with Windows** seçeneğini kapatın, **Exit LoadBar** deyin, sonra klasörü ve `%AppData%\LoadBar` klasörünü silin.
+Kaldırmak için önce **Start with Windows** seçeneğini kapatın, **Exit LoadBar** deyin, sonra klasörü ve `%AppData%\LoadBar` klasörünü silin.
 
-**Güncelleme:** Yeni dosyaları eskilerinin üzerine çıkarın ve `build.bat` dosyasını yeniden çalıştırın. Açık olan kopyayı kendisi kapatır; ayarlarınız korunur.
+**Güncelleme:** **Exit LoadBar** deyin, yeni dosyaları eskilerinin üzerine çıkarın ve programı yeniden açın. Ayarlarınız korunur.
+
+**Kendiniz derlemek isterseniz:** Kodu indirin (**Code > Download ZIP**), çıkarın ve `build.bat` dosyasına çift tıklayın. Windows'la gelen .NET Framework derleyicisi `LoadBar.exe` dosyasını üretir ve program açılır.
 
 ## Kullanım
 

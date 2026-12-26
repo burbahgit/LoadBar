@@ -1,0 +1,73 @@
+name: Build
+
+# Every push and pull request builds LoadBar and keeps the zip as a download on the run.
+# Pushing a tag such as v1.1 also puts the zip on a draft release, which stays hidden until someone publishes it.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        shell: cmd
+        run: call build.bat /ci
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $v = [version](Get-Item LoadBar.exe).VersionInfo.FileVersion
+          $version = if ($v.Build -gt 0) { "$($v.Major).$($v.Minor).$($v.Build)" } else { "$($v.Major).$($v.Minor)" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match version $version in src/Program.cs"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Check that it starts and keeps running
+        shell: pwsh
+        run: |
+          $p = Start-Process .\LoadBar.exe -PassThru
+          if ($p.WaitForExit(20000)) { throw "LoadBar.exe exited with code $($p.ExitCode)" }
+          $p.Kill()
+          $p.WaitForExit()
+
+      - name: Pack
+        shell: pwsh
+        run: Compress-Archive LoadBar.exe, LICENSE, README.md, README.tr.md "LoadBar-${{ steps.version.outputs.version }}.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: LoadBar-${{ steps.version.outputs.version }}.zip
+          archive: false
+          if-no-files-found: error
+
+  draft-release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: LoadBar-${{ needs.build.outputs.version }}.zip
+          skip-decompress: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh release create "$GITHUB_REF_NAME" "LoadBar-$VERSION.zip" --verify-tag --draft --title "LoadBar $VERSION" --generate-notes
