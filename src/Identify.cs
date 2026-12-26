@@ -13,7 +13,8 @@ namespace LoadBar
         public int Pid, Parent;
         public long Created, Memory;
         public double Cpu, Gpu;
-        public string Exe;
+        public string Exe, Path;
+        public string Runtime, Script;          // for example "Python" and "backup.py"
     }
 
     sealed class ServiceInfo { public string Id, Title; }
@@ -35,7 +36,23 @@ namespace LoadBar
         {
             ProcInfo at = p;
             for (int i = 0; i < 16 && at != null && Is(at.Exe, "msedgewebview2.exe"); i++) at = ParentOf(at, all);
-            return at == null || IsLauncher(at.Exe) ? p : at;
+            if (at == null || IsLauncher(at.Exe)) at = p;
+            // So do the workers of a script, and the real Python behind the small one in a virtual environment.
+            for (int i = 0; i < 16 && at.Runtime != null; i++)
+            {
+                ProcInfo up = ParentOf(at, all);
+                if (up == null || up.Runtime != at.Runtime || (at.Script != null && !Is(at.Script, up.Script))) break;
+                at = up;
+            }
+            return at;
+        }
+
+        /// The same file name in two folders can be two different programs. Windows itself keeps
+        /// 32-bit and 64-bit copies of one program in two folders, and those stay together.
+        static string KeyOf(ProcInfo p)
+        {
+            string key = p.Path == null ? p.Exe : Regex.Replace(p.Path, @"^([A-Z]:\\Windows\\)SysWOW64\\", "$1System32\\", RegexOptions.IgnoreCase);
+            return p.Script == null ? key : key + "|" + p.Script;
         }
 
         static bool IsLauncher(string exe)
@@ -55,7 +72,7 @@ namespace LoadBar
             foreach (ProcInfo p in procs)
             {
                 ProcInfo owner = Owner(p, all);
-                string key = owner.Exe;
+                string key = KeyOf(owner);
                 List<ServiceInfo> hosted = null;
                 if (Is(owner.Exe, "svchost.exe") && services.TryGetValue(owner.Pid, out hosted))
                 {
@@ -68,18 +85,19 @@ namespace LoadBar
                 AppUsage a;
                 if (!groups.TryGetValue(key, out a))
                 {
-                    groups[key] = a = new AppUsage { Key = key, Exe = owner.Exe, Pid = owner.Pid };
+                    groups[key] = a = new AppUsage { Key = key, Exe = owner.Exe, Runtime = owner.Runtime, Script = owner.Script };
                     roots[a] = owner;
                 }
-                else if (owner.Created < roots[a].Created) { roots[a] = owner; a.Pid = owner.Pid; }
+                else if (owner.Created < roots[a].Created) roots[a] = owner;
                 a.Count++;
                 a.Cpu += p.Cpu; a.Gpu += p.Gpu; a.Memory += p.Memory;
             }
             foreach (KeyValuePair<AppUsage, ProcInfo> r in roots)
             {
+                r.Key.Pid = r.Value.Pid; r.Key.Path = r.Value.Path;
                 services.TryGetValue(r.Value.Pid, out r.Key.Services);
                 ProcInfo up = ParentOf(r.Value, all);
-                if (up != null && !IsLauncher(up.Exe) && !Is(up.Exe, r.Key.Exe)) { r.Key.StarterExe = up.Exe; r.Key.StarterPid = up.Pid; }
+                if (up != null && !IsLauncher(up.Exe) && !Is(up.Exe, r.Key.Exe)) { r.Key.StarterExe = up.Exe; r.Key.StarterPath = up.Path; }
             }
             return new List<AppUsage>(groups.Values);
         }
@@ -95,7 +113,8 @@ namespace LoadBar
     {
         readonly Dictionary<string, Identity> cache = new Dictionary<string, Identity>(StringComparer.OrdinalIgnoreCase);
         Dictionary<int, List<ServiceInfo>> services = new Dictionary<int, List<ServiceInfo>>();
-        DateTime servicesRead = DateTime.MinValue;
+        DateTime servicesRead = DateTime.MinValue, appsRead = DateTime.MinValue;
+        Dictionary<int, ProcInfo> known = new Dictionary<int, ProcInfo>();
 
         public Dictionary<int, List<ServiceInfo>> Services()
         {
@@ -107,29 +126,57 @@ namespace LoadBar
             return services;
         }
 
+        /// Adds the path and script of every process. Both stay the same while a process runs, so each is read once.
+        public void Locate(List<ProcInfo> procs)
+        {
+            Dictionary<int, ProcInfo> now = new Dictionary<int, ProcInfo>();
+            foreach (ProcInfo p in procs)
+            {
+                ProcInfo before;
+                if (known.TryGetValue(p.Pid, out before) && before.Created == p.Created)
+                {
+                    p.Path = before.Path; p.Runtime = before.Runtime; p.Script = before.Script;
+                }
+                else
+                {
+                    p.Path = PathOf(p.Pid);
+                    p.Runtime = Scripts.Runtime(p.Exe);
+                    if (p.Runtime != null) p.Script = Scripts.Running(p.Pid, p.Runtime);
+                }
+                now[p.Pid] = p;
+            }
+            known = now;
+        }
+
         public Identity Get(AppUsage a)
         {
+            if ((DateTime.UtcNow - appsRead).TotalMinutes > 5)
+            {
+                InstalledApps.Load();
+                cache.Clear();
+                appsRead = DateTime.UtcNow;
+            }
             string key = a.Key + "|" + a.Pid + "|" + (a.Services == null ? 0 : a.Services.Count);
             Identity id;
             if (cache.TryGetValue(key, out id)) return id;
             if (cache.Count > 500) cache.Clear();
 
-            string path = PathOf(a.Pid), description = null, company = null;
+            string path = a.Path, description = null, company = null;
             ReadVersion(path, out description, out company);
             string starter = null;
             if (a.StarterExe != null)
             {
                 string c;
-                ReadVersion(PathOf(a.StarterPid), out starter, out c);
+                ReadVersion(a.StarterPath, out starter, out c);
                 if (starter == null) starter = Known.Title(a.StarterExe) ?? Bare(a.StarterExe);
             }
             string serviceText = a.Services != null && a.Services.Count > 0 ? ServiceReader.Description(a.Services[0].Id) : null;
-            id = Compose(a, path, description, company, starter, serviceText);
+            id = Compose(a, path, InstalledApps.NameFor(path), description, company, starter, serviceText);
             cache[key] = id;
             return id;
         }
 
-        public static Identity Compose(AppUsage a, string path, string description, string company, string starter, string serviceText)
+        public static Identity Compose(AppUsage a, string path, string app, string description, string company, string starter, string serviceText)
         {
             Identity id = new Identity { Path = path };
             bool host = string.Equals(a.Exe, "svchost.exe", StringComparison.OrdinalIgnoreCase);
@@ -143,7 +190,7 @@ namespace LoadBar
             }
             else
             {
-                id.Name = knownTitle ?? description ?? Bare(a.Exe);
+                id.Name = knownTitle ?? NameOf(a, app, description);
                 if (knownText != null) id.About = knownText;
                 else if (serviceText != null) id.About = "Background service: " + serviceText;
                 else
@@ -164,12 +211,37 @@ namespace LoadBar
                 d.AppendLine("Services inside:");
                 foreach (ServiceInfo s in a.Services) d.AppendLine("  " + s.Title);
             }
+            if (app != null) d.AppendLine("Installed app: " + app);
+            if (a.Script != null) d.AppendLine("Running: " + a.Script);
             d.AppendLine("File: " + a.Exe);
             d.AppendLine("Publisher: " + (company ?? "not listed"));
             if (starter != null) d.AppendLine("Started by: " + starter);
             if (path != null) d.AppendLine("Location: " + System.IO.Path.GetDirectoryName(path));
             id.Details = d.ToString().TrimEnd();
             return id;
+        }
+
+        /// Puts the app in front of a part that does not name it, for example "Adobe Creative Cloud: Helper".
+        static string NameOf(AppUsage a, string app, string description)
+        {
+            if (app != null && a.Runtime != null && Scripts.IsRuntimeApp(app)) app = null;
+            if (a.Script != null) return (app ?? a.Runtime) + ": " + a.Script;
+            string own = description ?? Bare(a.Exe);
+            return app == null || HasWords(own, app) || HasWords(app, own) ? own : app + ": " + own;
+        }
+
+        static bool HasWords(string text, string words)
+        {
+            return Regex.IsMatch(text, @"(?<!\w)" + Regex.Escape(words) + @"(?!\w)", RegexOptions.IgnoreCase);
+        }
+
+        /// Rows that still have the same name get their folder in front of the explanation.
+        public static void TellApart(List<AppUsage> apps)
+        {
+            Dictionary<string, int> count = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (AppUsage a in apps) { int n; count.TryGetValue(a.Name, out n); count[a.Name] = n + 1; }
+            foreach (AppUsage a in apps)
+                if (count[a.Name] > 1 && a.Path != null && !a.About.Contains(ShortFolder(a.Path))) a.About = "In " + ShortFolder(a.Path) + " · " + a.About;
         }
 
         static string Bare(string exe) { return exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? exe.Substring(0, exe.Length - 4) : exe; }

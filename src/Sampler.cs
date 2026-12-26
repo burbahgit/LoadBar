@@ -10,8 +10,8 @@ namespace LoadBar
 
     sealed class AppUsage
     {
-        public string Key, Exe, Name, About, Details, Path, StarterExe;
-        public int Count, Pid, StarterPid;
+        public string Key, Exe, Name, About, Details, Path, StarterExe, StarterPath, Runtime, Script;
+        public int Count, Pid;
         public List<ServiceInfo> Services;
         public double Cpu, Gpu;
         public long Memory;
@@ -241,6 +241,7 @@ namespace LoadBar
             lastProc = current; procBase = now;
 
             // Only apps that can appear in a top list need a readable name.
+            identify.Locate(procs);
             List<AppUsage> all = Grouping.Build(procs, identify.Services()), keep = new List<AppUsage>();
             foreach (Metric m in new[] { Metric.Cpu, Metric.Ram, Metric.Gpu })
             {
@@ -254,6 +255,7 @@ namespace LoadBar
                 Identity id = identify.Get(a);
                 a.Name = id.Name; a.About = id.About; a.Details = id.Details; a.Path = id.Path;
             }
+            Identifier.TellApart(keep);
             return keep;
         }
     }
