@@ -63,6 +63,10 @@ To remove it, turn off **Start with Windows**, choose **Exit LoadBar**, then del
 
 LoadBar sends nothing by itself. **Search the web** opens your browser with a Google search for the file or service name.
 
+## Release history
+
+See the [changelog](https://github.com/burbahgit/LoadBar/blob/main/CHANGELOG.md) for what changed in each version.
+
 ## License
 
 [MIT](LICENSE)
