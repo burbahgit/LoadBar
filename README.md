@@ -1,6 +1,8 @@
 # LoadBar
 
-CPU, RAM and GPU load in the Windows 11 taskbar, with a panel that explains what is using your PC in plain words.
+LoadBar is a small, free and open-source program for Windows 11. It shows how busy your processor, memory and graphics card are, right in the taskbar, so you don't have to open Task Manager to check.
+
+When your PC slows down, click it to see which apps are using the most, with names and short explanations instead of only file names. It needs no installer and no administrator rights, and it sends no data by itself.
 
 [Türkçe](README.tr.md)
 

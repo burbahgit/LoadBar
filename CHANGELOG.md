@@ -4,7 +4,11 @@ Newest version first. Downloads are on the [releases page](https://github.com/bu
 
 ## 1.1
 
-The first version in this repository. Changes made before it were not recorded here.
+LoadBar is a small, free and open-source program for Windows 11. It shows how busy your processor, memory and graphics card are, right in the taskbar, so you don't have to open Task Manager to check.
+
+When your PC slows down, click it to see which apps are using the most, with names and short explanations instead of only file names. It needs no installer and no administrator rights, and it sends no data by itself.
+
+This is the first version in this repository. Changes made before it were not recorded here.
 
 ### Features
 

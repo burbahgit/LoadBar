@@ -1,6 +1,8 @@
 # LoadBar
 
-Windows 11 görev çubuğunda CPU, RAM ve GPU yükünü gösterir.
+LoadBar, Windows 11 için küçük, ücretsiz ve açık kaynaklı bir programdır. İşlemcinizin, belleğinizin ve ekran kartınızın ne kadar meşgul olduğunu doğrudan görev çubuğunda gösterir; bakmak için Task Manager'ı açmanız gerekmez.
+
+Bilgisayarınız yavaşladığında tıklayın, en çok kaynak kullanan uygulamaları yalnızca dosya adıyla değil, anlaşılır adlar ve kısa açıklamalarla görün. Kurulum programı ve yönetici yetkisi gerektirmez, kendiliğinden veri göndermez. Programın arayüzü İngilizcedir.
 
 ## Kurulum
 
